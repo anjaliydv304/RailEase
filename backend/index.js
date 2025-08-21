@@ -49,7 +49,50 @@ function getTime(dh, dm){
     return time;
 }
 
-// Option 1: Try lowercase table name
+// Add these routes BEFORE app.listen() in your index.js
+
+// Health check endpoint
+app.get('/', (req, res) => {
+    res.json({ 
+        message: 'RailEase API is running',
+        status: 'OK',
+        timestamp: new Date().toISOString(),
+        version: '1.0.0'
+    });
+});
+
+app.get('/health', (req, res) => {
+    res.json({ 
+        status: 'OK', 
+        timestamp: new Date().toISOString(),
+        service: 'RailEase Train Booking API'
+    });
+});
+
+// Test endpoint to check database connection
+app.get('/test-db', async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('users')
+            .select('count')
+            .limit(1);
+        
+        if (error) {
+            throw error;
+        }
+        
+        res.json({ 
+            database: 'connected',
+            timestamp: new Date().toISOString()
+        });
+    } catch (err) {
+        res.status(500).json({ 
+            database: 'error',
+            error: err.message,
+            timestamp: new Date().toISOString()
+        });
+    }
+});
 app.post("/register", async(req, res) => {
     try {
         req = req.body;
@@ -704,7 +747,8 @@ app.post("/addTrain", async(req, res) =>{
         res.json({success: false});
     }
 });
+const PORT = process.env.PORT || 3000;
 
-app.listen(process.env.PORT, () => {
+app.listen(PORT, () => {
     console.log("server has started ");
 });
