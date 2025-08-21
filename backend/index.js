@@ -1,10 +1,11 @@
+const dotenv = require("dotenv");
+dotenv.config();
 const express = require("express");
 const app = express();
 const cors = require("cors");
 const { supabase } = require("./connect");
 const { response } = require("express");
 const schedule = require('node-schedule');
-
 app.use(cors());
 app.use(express.json());
 
@@ -704,6 +705,6 @@ app.post("/addTrain", async(req, res) =>{
     }
 });
 
-app.listen(5050, () => {
-    console.log("server has started on port 5050");
+app.listen(process.env.PORT, () => {
+    console.log("server has started ");
 });
